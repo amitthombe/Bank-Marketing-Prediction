@@ -1,32 +1,85 @@
-# Portuguese-Bank - 
-The project aims to analyze the Portuguese Bank Marketing dataset and predict weather the client will subscribed to the term deposit.
-# Dataset Information -
-This dataset is about direct phone call marketing campaigns, which aim to promote term deposit among existing customers, by a Portugese banking institution from May 2008 to November 2010
-# Attribute Information :
-Input variables:
-1:- age (numeric)
-2 - job : type of job (categorical: 'admin.','blue-collar','entrepreneur','housemaid','management','retired','self-employed','services','student','technician','unemployed','unknown')
-3 - marital : marital status (categorical: 'divorced','married','single','unknown'; note: 'divorced' means divorced or widowed)
-4 - education (categorical: 'basic.4y','basic.6y','basic.9y','high.school','illiterate','professional.course','university.degree','unknown')
-5 - default: has credit in default? (categorical: 'no','yes','unknown')
-6 - housing: has housing loan? (categorical: 'no','yes','unknown')
-7 - loan: has personal loan? (categorical: 'no','yes','unknown')
-# related with the last contact of the current campaign:
-8 - contact: contact communication type (categorical: 'cellular','telephone')
-9 - month: last contact month of year (categorical: 'jan', 'feb', 'mar', ..., 'nov', 'dec')
-10 - day_of_week: last contact day of the week (categorical: 'mon','tue','wed','thu','fri')
-11 - duration: last contact duration, in seconds (numeric). Important note: this attribute highly affects the output target (e.g., if duration=0 then y='no'). Yet, the duration is not known before a call is performed. Also, after the end of the call y is obviously known. Thus, this input should only be included for benchmark purposes and should be discarded if the intention is to have a realistic predictive model.
-# other attributes:
-12 - campaign: number of contacts performed during this campaign and for this client (numeric, includes last contact)
-13 - pdays: number of days that passed by after the client was last contacted from a previous campaign (numeric; 999 means client was not previously contacted)
-14 - previous: number of contacts performed before this campaign and for this client (numeric)
-15 - poutcome: outcome of the previous marketing campaign (categorical: 'failure','nonexistent','success')
-# social and economic context attributes
-16 - emp.var.rate: employment variation rate - quarterly indicator (numeric)
-17 - cons.price.idx: consumer price index - monthly indicator (numeric)
-18 - cons.conf.idx: consumer confidence index - monthly indicator (numeric)
-19 - euribor3m: euribor 3 month rate - daily indicator (numeric)
-20 - nr.employed: number of employees - quarterly indicator (numeric)
-# Output variable (desired target):
-21 - y - has the client subscribed a term deposit? (binary: 'yes','no')
+# Portuguese Bank Marketing: Term Deposit Subscription Prediction
+
+Machine learning project that predicts whether a bank client will subscribe to a term deposit after a direct phone-marketing call, using the Portuguese Bank Marketing dataset.
+
+## Problem Statement
+
+A Portuguese bank ran direct phone-call campaigns (May 2008 to November 2010) to promote term deposits among existing customers. The goal is to classify each client as **subscribed (`yes`) or not subscribed (`no`)**, so that marketing effort can be focused on the clients most likely to say yes.
+
+## Dataset
+
+- **Source:** UCI Bank Marketing dataset (`[add file name, e.g. bank-additional-full.csv]`)
+- **Size:** about 41,000 rows (32,950 train / 8,238 test after an 80/20 split)
+- **Target:** `y`, whether the client subscribed to a term deposit
+- **Class balance:** heavily imbalanced, with far fewer "yes" than "no" clients
+
+| Group | Features |
+|---|---|
+| Client profile | `age`, `job`, `marital`, `education`, `default`, `housing`, `loan` |
+| Last contact | `contact`, `month`, `day_of_week`, `duration` |
+| Campaign history | `campaign`, `pdays`, `previous`, `poutcome` |
+| Economic context | `emp.var.rate`, `cons.price.idx`, `cons.conf.idx`, `euribor3m`, `nr.employed` |
+
+> **Note on `duration`:** the dataset authors warn that call duration is only known after the call ends, so it should be dropped for a realistic predictive model. See [Limitations](#limitations).
+
+## Approach
+
+1. **Exploratory data analysis:** automated profiling with Sweetviz plus manual analysis of each feature.
+2. **Outlier handling:** IQR method for `age`. Features with heavy or meaningful outliers (`duration`, `campaign`, `pdays`, `previous`) were left unchanged.
+3. **Encoding:** frequency encoding for categorical variables.
+4. **Scaling:** `MinMaxScaler`.
+5. **Class imbalance:** SMOTE oversampling on the training set.
+6. **Modelling:** Logistic Regression, SVM, Random Forest, Random Forest with hyperparameter tuning (`RandomizedSearchCV`), and a neural network (`MLPClassifier`).
+
+## Results (test set)
+
+| Model | Test accuracy |
+|---|---|
+| SVM (`SVC`) | 90.23% |
+| Random Forest (default, SMOTE) | 90.98% |
+| MLP neural network (hidden layers 60, 3) | 91.16% |
+| **Random Forest (tuned with RandomizedSearchCV)** | **91.65%** |
+
+Best Random Forest parameters: `n_estimators=1366`, `max_depth=100`, `min_samples_split=3`, `min_samples_leaf=3`, `max_features='log2'`.
+
+Because the classes are imbalanced, accuracy alone is misleading. Per-class precision, recall, F1 and confusion matrices for each model are in the notebook.
+
+## Limitations
+
+- `duration` was kept as an input feature. It gives a benchmark-style score but would not be available before a real call, so a deployable model should be retrained without it.
+- The untuned Random Forest reaches 100% training accuracy against about 91% test accuracy, which indicates overfitting.
+
+## Tech Stack
+
+Python 3.11, pandas, NumPy, Matplotlib, Seaborn, Sweetviz, scikit-learn, imbalanced-learn
+
+## How to Run
+
+```bash
+git clone https://github.com/amitthombe/Portuguese-Bank-.git
+cd Portuguese-Bank-
+pip install pandas numpy matplotlib seaborn sweetviz scikit-learn imbalanced-learn jupyter
+jupyter notebook "Portuges_Bank (1).ipynb"
+```
+
+Place the dataset CSV in the project folder and update the file path in the first data-loading cell if needed.
+
+## Repository Structure
+
+```
+.
+├── Portuges_Bank (1).ipynb   # full analysis and modelling notebook
+└── README.md
+```
+
+## Future Improvements
+
+- Retrain without `duration` for a realistic, deployable model
+- Compare models on recall and F1 for the "yes" class, not only accuracy
+- Add feature importance and SHAP analysis
+- Try gradient boosting (XGBoost, LightGBM)
+
+## Author
+
+Amit Thombe | [GitHub](https://github.com/amitthombe)
 
