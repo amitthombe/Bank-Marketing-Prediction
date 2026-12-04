@@ -56,11 +56,13 @@ Python 3.11, pandas, NumPy, Matplotlib, Seaborn, Sweetviz, scikit-learn, imbalan
 ## How to Run
 
 ```bash
-git clone https://github.com/amitthombe/Portuguese-Bank-.git
-cd Portuguese-Bank-
+git clone https://github.com/amitthombe/Bank-Marketing-Prediction.git
+cd Bank-Marketing-Prediction
 pip install pandas numpy matplotlib seaborn sweetviz scikit-learn imbalanced-learn jupyter
 jupyter notebook "Portuges_Bank (1).ipynb"
 ```
+
+Place the dataset CSV in the project folder and update the file path in the first data-loading cell if needed.
 
 Place the dataset CSV in the project folder and update the file path in the first data-loading cell if needed.
 
